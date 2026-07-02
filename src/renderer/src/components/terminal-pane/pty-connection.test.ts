@@ -101,7 +101,8 @@ type StoreState = {
     localWindowsRuntimeDefault?: { kind: 'windows-host' } | { kind: 'wsl'; distro: string | null }
     notifications?: {
       enabled?: boolean
-      agentTaskComplete?: boolean
+      agentNeedsInput?: boolean
+      agentFinished?: boolean
       terminalBell?: boolean
       suppressWhenFocused?: boolean
       customSoundPath?: string | null
@@ -10035,7 +10036,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: false,
+        agentNeedsInput: false,
+        agentFinished: false,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10082,7 +10084,8 @@ describe('connectPanePty', () => {
       experimentalTerminalAttention: true,
       notifications: {
         enabled: true,
-        agentTaskComplete: false,
+        agentNeedsInput: false,
+        agentFinished: false,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10148,7 +10151,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: false,
+        agentNeedsInput: false,
+        agentFinished: false,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10193,7 +10197,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: false,
+        agentNeedsInput: false,
+        agentFinished: false,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10225,7 +10230,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: true
+        agentNeedsInput: true,
+        agentFinished: true
       }
     }
     inspection.resolve('codex')
@@ -10247,7 +10253,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: true,
+        agentNeedsInput: true,
+        agentFinished: true,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10271,7 +10278,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: false
+        agentNeedsInput: false,
+        agentFinished: false
       }
     }
     notifyStoreSubscribers()
@@ -10280,7 +10288,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: true
+        agentNeedsInput: true,
+        agentFinished: true
       }
     }
     notifyStoreSubscribers()
@@ -10302,7 +10311,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: true,
+        agentNeedsInput: true,
+        agentFinished: true,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10326,7 +10336,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: false
+        agentNeedsInput: false,
+        agentFinished: false
       }
     }
     notifyStoreSubscribers()
@@ -10334,7 +10345,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: true
+        agentNeedsInput: true,
+        agentFinished: true
       }
     }
     notifyStoreSubscribers()
@@ -10355,7 +10367,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: true,
+        agentNeedsInput: true,
+        agentFinished: true,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10386,7 +10399,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: false
+        agentNeedsInput: false,
+        agentFinished: false
       }
     }
     notifyStoreSubscribers()
@@ -10407,7 +10421,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: true,
+        agentNeedsInput: true,
+        agentFinished: true,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10434,7 +10449,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: false
+        agentNeedsInput: false,
+        agentFinished: false
       }
     }
     notifyStoreSubscribers()
@@ -10442,7 +10458,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: true
+        agentNeedsInput: true,
+        agentFinished: true
       }
     }
     notifyStoreSubscribers()
@@ -10464,7 +10481,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         enabled: true,
-        agentTaskComplete: false,
+        agentNeedsInput: false,
+        agentFinished: false,
         terminalBell: true,
         suppressWhenFocused: false,
         customSoundPath: null
@@ -10491,7 +10509,8 @@ describe('connectPanePty', () => {
       ...mockStoreState.settings,
       notifications: {
         ...mockStoreState.settings.notifications,
-        agentTaskComplete: true
+        agentNeedsInput: true,
+        agentFinished: true
       }
     }
     notifyStoreSubscribers()

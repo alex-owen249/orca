@@ -264,7 +264,8 @@ async function seedCompletedSetupExceptCapabilityReadiness(page: Page): Promise<
         notifications: {
           ...state.settings?.notifications,
           enabled: true,
-          agentTaskComplete: true
+          agentNeedsInput: true,
+          agentFinished: true
         }
       },
       preflightStatus: {

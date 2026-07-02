@@ -40,8 +40,8 @@ test.describe('Notification settings', () => {
     const enableNotificationsSwitch = notificationsSection.getByRole('switch', {
       name: 'Enable Notifications'
     })
-    const agentTaskCompleteSwitch = notificationsSection.getByRole('switch', {
-      name: 'Agent Task Complete'
+    const agentFinishedSwitch = notificationsSection.getByRole('switch', {
+      name: 'Agent finished'
     })
     const terminalBellSwitch = notificationsSection.getByRole('switch', { name: 'Terminal Bell' })
     const suppressWhileFocusedSwitch = notificationsSection.getByRole('switch', {
@@ -52,15 +52,15 @@ test.describe('Notification settings', () => {
     })
 
     await expect(enableNotificationsSwitch).toHaveAttribute('aria-checked', 'true')
-    await expect(agentTaskCompleteSwitch).toBeEnabled()
+    await expect(agentFinishedSwitch).toBeEnabled()
     await expect(terminalBellSwitch).toBeEnabled()
     await expect(suppressWhileFocusedSwitch).toBeEnabled()
     await expect(sendTestButton).toBeEnabled()
 
-    await agentTaskCompleteSwitch.click()
-    await expect(agentTaskCompleteSwitch).toHaveAttribute('aria-checked', 'false')
+    await agentFinishedSwitch.click()
+    await expect(agentFinishedSwitch).toHaveAttribute('aria-checked', 'false')
     await expect
-      .poll(async () => (await getSettings(orcaPage)).notifications.agentTaskComplete, {
+      .poll(async () => (await getSettings(orcaPage)).notifications.agentFinished, {
         timeout: 5_000,
         message: 'agent task-complete notification setting did not persist after disabling'
       })
@@ -68,7 +68,7 @@ test.describe('Notification settings', () => {
 
     await enableNotificationsSwitch.click()
     await expect(enableNotificationsSwitch).toHaveAttribute('aria-checked', 'false')
-    await expect(agentTaskCompleteSwitch).toBeDisabled()
+    await expect(agentFinishedSwitch).toBeDisabled()
     await expect(terminalBellSwitch).toBeDisabled()
     await expect(suppressWhileFocusedSwitch).toBeDisabled()
     await expect(sendTestButton).toBeDisabled()
@@ -80,15 +80,15 @@ test.describe('Notification settings', () => {
       .toBe(false)
 
     await enableNotificationsSwitch.click()
-    await agentTaskCompleteSwitch.click()
+    await agentFinishedSwitch.click()
     await expect
       .poll(async () => {
         const settings = await getSettings(orcaPage)
         return {
           enabled: settings.notifications.enabled,
-          agentTaskComplete: settings.notifications.agentTaskComplete
+          agentFinished: settings.notifications.agentFinished
         }
       })
-      .toEqual({ enabled: true, agentTaskComplete: true })
+      .toEqual({ enabled: true, agentFinished: true })
   })
 })

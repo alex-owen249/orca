@@ -172,7 +172,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -193,7 +193,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: true
           }
@@ -224,7 +224,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: true
           }
@@ -245,7 +245,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: false,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -272,7 +272,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -292,7 +292,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: true
         }
@@ -320,7 +320,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false,
             customSoundPath: null
@@ -348,7 +348,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false,
             customSoundPath: '/Users/kaylee/Downloads/Note_block_pling.ogg'
@@ -386,7 +386,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -425,7 +425,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -450,7 +450,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: true
           }
@@ -479,7 +479,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: true
         }
@@ -517,7 +517,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: true
         }
@@ -554,7 +554,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: true
         }
@@ -591,7 +591,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: false
         }
@@ -649,7 +649,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: false
         }
@@ -691,7 +691,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: false,
           suppressWhenFocused: true
         }
@@ -732,7 +732,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: false,
             suppressWhenFocused: true
           }
@@ -774,7 +774,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: false,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -799,7 +799,8 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: false,
+            agentNeedsInput: false,
+            agentFinished: false,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -830,7 +831,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: true
           }
@@ -860,7 +861,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -891,7 +892,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -914,7 +915,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -944,7 +945,7 @@ describe('registerNotificationHandlers', () => {
         getSettings: () => ({
           notifications: {
             enabled: true,
-            agentTaskComplete: true,
+            agentFinished: true,
             terminalBell: true,
             suppressWhenFocused: false
           }
@@ -965,7 +966,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -990,7 +991,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: true,
           customSoundPath: '/Users/kaylee/Downloads/Note_block_pling.ogg'
@@ -1012,7 +1013,8 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: false,
+          agentNeedsInput: false,
+          agentFinished: false,
           terminalBell: true,
           suppressWhenFocused: true
         }
@@ -1031,7 +1033,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1061,7 +1063,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1092,7 +1094,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1116,7 +1118,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1135,7 +1137,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1160,7 +1162,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false
         }
@@ -1187,7 +1189,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false,
           customSoundPath: soundPath
@@ -1210,7 +1212,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false,
           customSoundPath: soundPath
@@ -1232,7 +1234,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false,
           customSoundPath: soundPath
@@ -1249,7 +1251,7 @@ describe('registerNotificationHandlers', () => {
       getSettings: () => ({
         notifications: {
           enabled: true,
-          agentTaskComplete: true,
+          agentFinished: true,
           terminalBell: true,
           suppressWhenFocused: false,
           customSoundPath: '/some/where/sound.txt'

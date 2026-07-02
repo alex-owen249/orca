@@ -55,7 +55,8 @@ export function getFeatureWallSetupProgress(
     'add-two-repos': input.gitRepoCount >= 2,
     notifications:
       input.settings?.notifications.enabled === true &&
-      input.settings.notifications.agentTaskComplete === true,
+      (input.settings.notifications.agentNeedsInput === true ||
+        input.settings.notifications.agentFinished === true),
     'two-worktrees': countAvailableNonMainWorktrees(input.worktreesByRepo) >= 1,
     // Why: the 'browser' interaction fires when a non-blank page is viewed, so
     // opening any real page in Orca's browser durably completes this milestone.

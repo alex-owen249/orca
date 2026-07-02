@@ -143,7 +143,8 @@ export const DEFAULT_REPO_BADGE_COLOR = REPO_COLORS[0]
 export function getDefaultNotificationSettings(): NotificationSettings {
   return {
     enabled: true,
-    agentTaskComplete: true,
+    agentNeedsInput: true,
+    agentFinished: true,
     terminalBell: false,
     suppressWhenFocused: true,
     customSoundId: 'system',

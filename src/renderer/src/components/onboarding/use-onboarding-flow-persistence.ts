@@ -28,7 +28,8 @@ export function buildCompletedOnboardingNotificationSettings(
   return {
     ...notifications,
     enabled: true,
-    agentTaskComplete: true,
+    agentNeedsInput: true,
+    agentFinished: true,
     terminalBell: true
   }
 }

@@ -98,7 +98,7 @@ describe('getFeatureWallSetupProgress', () => {
       makeInput({
         settings: {
           defaultTuiAgent: 'claude',
-          notifications: { enabled: true, agentTaskComplete: true }
+          notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
         } as never,
         hasConnectedTaskSource: true,
         hasSetupScript: true,
@@ -131,7 +131,7 @@ describe('getFeatureWallSetupProgress', () => {
       makeInput({
         settings: {
           defaultTuiAgent: 'claude',
-          notifications: { enabled: true, agentTaskComplete: true }
+          notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
         } as never,
         featureInteractions: {
           browser: { firstInteractedAt: 1_700_000_000_000, interactionCount: 1 }

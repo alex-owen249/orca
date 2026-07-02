@@ -120,7 +120,8 @@ describe('onboarding flow persistence', () => {
   it('preserves explicit focus notification suppression when completing onboarding', () => {
     const notifications = buildCompletedOnboardingNotificationSettings({
       enabled: false,
-      agentTaskComplete: false,
+      agentNeedsInput: false,
+      agentFinished: false,
       terminalBell: false,
       suppressWhenFocused: false,
       customSoundId: 'two-tone',
@@ -130,7 +131,8 @@ describe('onboarding flow persistence', () => {
 
     expect(notifications).toEqual({
       enabled: true,
-      agentTaskComplete: true,
+      agentNeedsInput: true,
+      agentFinished: true,
       terminalBell: true,
       suppressWhenFocused: false,
       customSoundId: 'two-tone',

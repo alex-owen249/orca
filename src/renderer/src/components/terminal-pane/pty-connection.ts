@@ -658,11 +658,29 @@ function isAgentTaskCompleteNotificationEnabled(): boolean {
   return isAgentTaskCompleteNotificationEnabledFromState(useAppStore.getState())
 }
 
-function isAgentTaskCompleteNotificationEnabledFromState(
+function isAgentFinishedNotificationEnabledFromState(
   state: ReturnType<typeof useAppStore.getState>
 ): boolean {
   const notifications = state.settings?.notifications
-  return notifications?.enabled !== false && notifications?.agentTaskComplete !== false
+  return notifications?.enabled !== false && notifications?.agentFinished !== false
+}
+
+function isAgentNeedsInputNotificationEnabledFromState(
+  state: ReturnType<typeof useAppStore.getState>
+): boolean {
+  const notifications = state.settings?.notifications
+  return notifications?.enabled !== false && notifications?.agentNeedsInput !== false
+}
+
+function isAgentTaskCompleteNotificationEnabledFromState(
+  state: ReturnType<typeof useAppStore.getState>
+): boolean {
+  // Why: "OS agent notifications on at all" — either channel counts for
+  // keep-alive/pending bookkeeping. The per-channel gate is applied at dispatch.
+  return (
+    isAgentFinishedNotificationEnabledFromState(state) ||
+    isAgentNeedsInputNotificationEnabledFromState(state)
+  )
 }
 
 function isTerminalAttentionEnabledFromState(
@@ -2101,8 +2119,14 @@ export function connectPanePty(
       }
       // Why: terminal attention is a visual pane affordance, not an OS
       // notification. Route through dispatch so stale pane completions are
-      // rejected before unread attention is marked.
-      const shouldDispatchOsNotification = isAgentTaskCompleteNotificationEnabled()
+      // rejected before unread attention is marked. Gate per channel: a paused
+      // agent uses the needs-input toggle, everything else the finished toggle.
+      const snapshotState = options.agentStatusSnapshot?.state
+      const currentNotificationState = useAppStore.getState()
+      const shouldDispatchOsNotification =
+        snapshotState === 'waiting' || snapshotState === 'blocked'
+          ? isAgentNeedsInputNotificationEnabledFromState(currentNotificationState)
+          : isAgentFinishedNotificationEnabledFromState(currentNotificationState)
       pendingTerminalBellNotification = false
       clearTerminalBellNotificationTimer()
       deps.dispatchNotification({

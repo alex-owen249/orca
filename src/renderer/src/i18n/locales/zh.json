@@ -4076,7 +4076,8 @@
           "hostAuthNeeded": "需要身份验证",
           "hostDisconnected": "已断开连接",
           "failedNestWorkspace": "无法嵌套工作区",
-          "sidebarRowMissing": "目标不再存在"
+          "sidebarRowMissing": "目标不再存在",
+          "failedUnnestWorkspace": "Failed to unnest workspace"
         },
         "WorktreeMetaDialog": {
           "3db0a2a593": "取消",
@@ -5574,7 +5575,11 @@
           "274af61bc0": "系统",
           "6e6df3a09a": "选择自定义文件",
           "76e02467b8": "更改自定义文件",
-          "d3756cf5bc": "已禁用"
+          "d3756cf5bc": "已禁用",
+          "agentNeedsInput": "Needs my input",
+          "agentNeedsInputDesc": "A coding agent pauses waiting for your input or approval.",
+          "agentFinished": "Agent finished",
+          "agentFinishedDesc": "A coding agent finishes its turn and becomes idle."
         },
         "OpenAiTranscriptionKeyDialog": {
           "fa83512e48": "保存密钥",

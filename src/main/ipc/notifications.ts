@@ -260,10 +260,14 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
         return { delivered: false, reason: 'disabled' }
       }
 
-      if (
-        (args.source === 'agent-task-complete' && !settings.agentTaskComplete) ||
-        (args.source === 'terminal-bell' && !settings.terminalBell)
-      ) {
+      // Why: the two agent channels share one dispatch source; disambiguate by
+      // state (waiting/blocked = needs-input, else = finished) so each toggle
+      // gates only its own notifications.
+      const isAgentNeedsInput = args.agentState === 'waiting' || args.agentState === 'blocked'
+      const agentSourceDisabled =
+        args.source === 'agent-task-complete' &&
+        (isAgentNeedsInput ? settings.agentNeedsInput === false : settings.agentFinished === false)
+      if (agentSourceDisabled || (args.source === 'terminal-bell' && !settings.terminalBell)) {
         return { delivered: false, reason: 'source-disabled' }
       }
 

@@ -4076,7 +4076,8 @@
           "hostAuthNeeded": "認証が必要です",
           "hostDisconnected": "切断済み",
           "failedNestWorkspace": "ワークスペースをネストできませんでした",
-          "sidebarRowMissing": "対象はもう存在しません"
+          "sidebarRowMissing": "対象はもう存在しません",
+          "failedUnnestWorkspace": "Failed to unnest workspace"
         },
         "WorktreeMetaDialog": {
           "3db0a2a593": "キャンセル",
@@ -5611,7 +5612,11 @@
           "274af61bc0": "システム",
           "6e6df3a09a": "カスタムファイルの選択",
           "76e02467b8": "カスタムファイルの変更",
-          "d3756cf5bc": "無効"
+          "d3756cf5bc": "無効",
+          "agentNeedsInput": "Needs my input",
+          "agentNeedsInputDesc": "A coding agent pauses waiting for your input or approval.",
+          "agentFinished": "Agent finished",
+          "agentFinishedDesc": "A coding agent finishes its turn and becomes idle."
         },
         "OpenAiTranscriptionKeyDialog": {
           "fa83512e48": "キーの保存",

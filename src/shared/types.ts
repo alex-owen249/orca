@@ -2205,7 +2205,10 @@ export type UpdateStatus =
 // ─── Settings ────────────────────────────────────────────────────────
 export type NotificationSettings = {
   enabled: boolean
-  agentTaskComplete: boolean
+  /** Notify when an agent pauses needing the user (waiting/blocked). */
+  agentNeedsInput: boolean
+  /** Notify when an agent finishes its turn (done). */
+  agentFinished: boolean
   terminalBell: boolean
   suppressWhenFocused: boolean
   customSoundId:

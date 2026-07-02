@@ -102,20 +102,39 @@ export function NotificationsPane({
       <Separator />
 
       <NotificationSettingToggle
-        icon={<Bot className="size-4" />}
+        icon={<BellRing className="size-4" />}
         label={translate(
-          'auto.components.settings.NotificationsPane.ca76d06fd2',
-          'Agent Task Complete'
+          'auto.components.settings.NotificationsPane.agentNeedsInput',
+          'Needs my input'
         )}
         description={translate(
-          'auto.components.settings.NotificationsPane.55f901a59b',
-          'A coding agent finishes and becomes idle.'
+          'auto.components.settings.NotificationsPane.agentNeedsInputDesc',
+          'A coding agent pauses waiting for your input or approval.'
         )}
-        checked={notificationSettings.agentTaskComplete}
+        checked={notificationSettings.agentNeedsInput}
         disabled={!notificationSettings.enabled}
         onToggle={() =>
           void updateNotificationSettings({
-            agentTaskComplete: !notificationSettings.agentTaskComplete
+            agentNeedsInput: !notificationSettings.agentNeedsInput
+          })
+        }
+      />
+
+      <NotificationSettingToggle
+        icon={<Bot className="size-4" />}
+        label={translate(
+          'auto.components.settings.NotificationsPane.agentFinished',
+          'Agent finished'
+        )}
+        description={translate(
+          'auto.components.settings.NotificationsPane.agentFinishedDesc',
+          'A coding agent finishes its turn and becomes idle.'
+        )}
+        checked={notificationSettings.agentFinished}
+        disabled={!notificationSettings.enabled}
+        onToggle={() =>
+          void updateNotificationSettings({
+            agentFinished: !notificationSettings.agentFinished
           })
         }
       />

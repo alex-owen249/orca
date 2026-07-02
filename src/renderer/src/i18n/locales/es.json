@@ -4095,7 +4095,8 @@
           "hostAuthNeeded": "Autenticación requerida",
           "hostDisconnected": "Desconectado",
           "failedNestWorkspace": "No se pudo anidar el espacio de trabajo",
-          "sidebarRowMissing": "El destino ya no existe"
+          "sidebarRowMissing": "El destino ya no existe",
+          "failedUnnestWorkspace": "Failed to unnest workspace"
         },
         "WorktreeMetaDialog": {
           "3db0a2a593": "Cancelar",
@@ -5589,7 +5590,11 @@
           "274af61bc0": "sistema",
           "6e6df3a09a": "Elija un archivo personalizado",
           "76e02467b8": "Cambiar archivo personalizado",
-          "d3756cf5bc": "desactivado"
+          "d3756cf5bc": "desactivado",
+          "agentNeedsInput": "Needs my input",
+          "agentNeedsInputDesc": "A coding agent pauses waiting for your input or approval.",
+          "agentFinished": "Agent finished",
+          "agentFinishedDesc": "A coding agent finishes its turn and becomes idle."
         },
         "OpenAiTranscriptionKeyDialog": {
           "fa83512e48": "Guardar clave",

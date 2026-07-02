@@ -103,7 +103,8 @@ function createSettings(overrides: Partial<GlobalSettings> = {}): GlobalSettings
     combinedDiffFileTreeVisibleByDefault: false,
     notifications: {
       enabled: true,
-      agentTaskComplete: true,
+      agentNeedsInput: true,
+      agentFinished: true,
       terminalBell: false,
       suppressWhenFocused: true,
       customSoundId: 'system',

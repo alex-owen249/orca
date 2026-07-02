@@ -11,7 +11,8 @@ type MockStoreState = {
     experimentalTerminalAttention?: boolean
     notifications: {
       enabled: boolean
-      agentTaskComplete: boolean
+      agentNeedsInput: boolean
+      agentFinished: boolean
     }
   }
   ptyIdsByTabId: Record<string, string[]>
@@ -111,7 +112,8 @@ describe('agent hook completion notifications', () => {
         experimentalTerminalAttention: false,
         notifications: {
           enabled: true,
-          agentTaskComplete: true
+          agentNeedsInput: true,
+          agentFinished: true
         }
       },
       ptyIdsByTabId: {
@@ -140,13 +142,15 @@ describe('agent hook completion notifications', () => {
   })
 
   it('requires fresh working after notifications start disabled and later re-enable', async () => {
-    mockStoreState.settings.notifications.agentTaskComplete = false
+    mockStoreState.settings.notifications.agentNeedsInput = false
+    mockStoreState.settings.notifications.agentFinished = false
     const {
       observeAgentHookCompletionForNotification,
       syncAgentHookCompletionNotificationSettings
     } = await import('./agent-hook-completion-notifications')
 
-    mockStoreState.settings.notifications.agentTaskComplete = true
+    mockStoreState.settings.notifications.agentNeedsInput = true
+    mockStoreState.settings.notifications.agentFinished = true
     syncAgentHookCompletionNotificationSettings()
 
     observeAgentHookCompletionForNotification({
@@ -186,7 +190,8 @@ describe('agent hook completion notifications', () => {
 
   it('tracks hook completion for terminal attention when OS completion notifications are disabled', async () => {
     mockStoreState.settings.experimentalTerminalAttention = true
-    mockStoreState.settings.notifications.agentTaskComplete = false
+    mockStoreState.settings.notifications.agentNeedsInput = false
+    mockStoreState.settings.notifications.agentFinished = false
     const { observeAgentHookCompletionForNotification } =
       await import('./agent-hook-completion-notifications')
 

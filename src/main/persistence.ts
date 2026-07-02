@@ -905,9 +905,26 @@ function normalizeNotificationSettings(value: unknown): NotificationSettings {
     typeof rawVolume === 'number' && Number.isFinite(rawVolume)
       ? Math.min(100, Math.max(0, rawVolume))
       : defaults.customSoundVolume
+  // Why: migrate the retired single `agentTaskComplete` toggle. An install that
+  // had it off must keep BOTH new channels off; a missing value falls back to
+  // the per-channel default (on).
+  const legacyAgentTaskComplete =
+    typeof (candidate as { agentTaskComplete?: unknown }).agentTaskComplete === 'boolean'
+      ? (candidate as { agentTaskComplete?: boolean }).agentTaskComplete
+      : undefined
+  const agentNeedsInput =
+    typeof candidate.agentNeedsInput === 'boolean'
+      ? candidate.agentNeedsInput
+      : (legacyAgentTaskComplete ?? defaults.agentNeedsInput)
+  const agentFinished =
+    typeof candidate.agentFinished === 'boolean'
+      ? candidate.agentFinished
+      : (legacyAgentTaskComplete ?? defaults.agentFinished)
   return {
     ...defaults,
     ...candidate,
+    agentNeedsInput,
+    agentFinished,
     customSoundId,
     customSoundVolume
   }

@@ -273,7 +273,7 @@ test.describe('Onboarding flow', () => {
         async () => {
           const s = await getSettings(orcaPage)
           return {
-            agentTaskComplete: s.notifications.agentTaskComplete,
+            agentFinished: s.notifications.agentFinished,
             terminalBell: s.notifications.terminalBell,
             enabled: s.notifications.enabled,
             customSoundId: s.notifications.customSoundId
@@ -282,7 +282,7 @@ test.describe('Onboarding flow', () => {
         { timeout: 5_000 }
       )
       .toEqual({
-        agentTaskComplete: true,
+        agentFinished: true,
         terminalBell: true,
         enabled: true,
         customSoundId: 'system'
@@ -499,14 +499,14 @@ test.describe('Onboarding flow', () => {
         async () => {
           const s = await getSettings(orcaPage)
           return {
-            agentTaskComplete: s.notifications.agentTaskComplete,
+            agentFinished: s.notifications.agentFinished,
             terminalBell: s.notifications.terminalBell,
             customSoundId: s.notifications.customSoundId
           }
         },
         { timeout: 5_000 }
       )
-      .toEqual({ agentTaskComplete: true, terminalBell: true, customSoundId: 'ding' })
+      .toEqual({ agentFinished: true, terminalBell: true, customSoundId: 'ding' })
   })
 
   test('typing in the clone-url input does not hijack Enter as a global shortcut', async ({

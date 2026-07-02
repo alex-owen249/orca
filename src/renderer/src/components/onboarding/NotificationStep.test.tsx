@@ -9,7 +9,8 @@ function createSettings(
   return {
     notifications: {
       enabled: true,
-      agentTaskComplete: true,
+      agentNeedsInput: true,
+      agentFinished: true,
       terminalBell: true,
       suppressWhenFocused: true,
       customSoundId: 'system',

@@ -43,9 +43,14 @@ function pruneClosedPaneCoordinators(): void {
   }
 }
 
-function isAgentTaskCompleteNotificationEnabled(): boolean {
+function isAgentFinishedNotificationEnabled(): boolean {
   const notifications = useAppStore.getState().settings?.notifications
-  return notifications?.enabled !== false && notifications?.agentTaskComplete !== false
+  return notifications?.enabled !== false && notifications?.agentFinished !== false
+}
+
+function isAgentNeedsInputNotificationEnabled(): boolean {
+  const notifications = useAppStore.getState().settings?.notifications
+  return notifications?.enabled !== false && notifications?.agentNeedsInput !== false
 }
 
 function isTerminalAttentionEnabled(): boolean {
@@ -53,7 +58,13 @@ function isTerminalAttentionEnabled(): boolean {
 }
 
 function isAgentTaskCompleteTrackingEnabled(): boolean {
-  return isAgentTaskCompleteNotificationEnabled() || isTerminalAttentionEnabled()
+  // Why: keep the coordinator alive if EITHER channel or the attention
+  // experiment wants events; the per-channel gate happens at dispatch time.
+  return (
+    isAgentFinishedNotificationEnabled() ||
+    isAgentNeedsInputNotificationEnabled() ||
+    isTerminalAttentionEnabled()
+  )
 }
 
 export function syncAgentHookCompletionNotificationSettings(): boolean {
@@ -156,18 +167,18 @@ function createCoordinator(paneKey: string, worktreeId: string): AgentCompletion
         source: 'agent-task-complete',
         terminalTitle: title,
         paneKey,
-        suppressOsNotification: !isAgentTaskCompleteNotificationEnabled(),
+        suppressOsNotification: !isAgentFinishedNotificationEnabled(),
         ...(meta?.agentStatus ? { agentStatusSnapshot: meta.agentStatus } : {})
       })
     },
     dispatchAttention: (title, meta) => {
-      // Why: native notification settings still label this channel as "agent
-      // task complete"; the snapshot state makes the banner read "needs input".
+      // Why: the snapshot state makes the banner read "needs input"; gate it on
+      // the needs-input channel independently of the finished channel.
       dispatchTerminalNotification(worktreeId, {
         source: 'agent-task-complete',
         terminalTitle: title,
         paneKey,
-        suppressOsNotification: !isAgentTaskCompleteNotificationEnabled(),
+        suppressOsNotification: !isAgentNeedsInputNotificationEnabled(),
         agentStatusSnapshot: meta.agentStatus
       })
     },

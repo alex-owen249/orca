@@ -4889,7 +4889,10 @@ describe('useIpcEvents agent status snapshot integration', () => {
       updateTabTitle,
       getAgentLaunchConfigForStatusMetadata,
       workspaceSessionReady: true,
-      settings: { terminalFontSize: 13, notifications: { enabled: true, agentTaskComplete: true } },
+      settings: {
+        terminalFontSize: 13,
+        notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
+      },
       tabsByWorktree: {
         'wt-1': [{ id: 'tab-future', ptyId: 'pty-1', worktreeId: 'wt-1', title: 'Codex' }]
       },
@@ -4966,7 +4969,10 @@ describe('useIpcEvents agent status snapshot integration', () => {
       setAgentStatus,
       updateTabTitle,
       workspaceSessionReady: true,
-      settings: { terminalFontSize: 13, notifications: { enabled: true, agentTaskComplete: true } },
+      settings: {
+        terminalFontSize: 13,
+        notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
+      },
       tabsByWorktree: {
         'wt-1': [{ id: 'tab-future', ptyId: 'pty-1', worktreeId: 'wt-1', title: 'Codex' }]
       },
@@ -5055,7 +5061,10 @@ describe('useIpcEvents agent status snapshot integration', () => {
       setAgentStatus,
       getAgentLaunchConfigForStatusMetadata,
       workspaceSessionReady: true,
-      settings: { terminalFontSize: 13, notifications: { enabled: true, agentTaskComplete: true } },
+      settings: {
+        terminalFontSize: 13,
+        notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
+      },
       tabsByWorktree: {
         'wt-1': [{ id: 'tab-future', ptyId: 'pty-1', worktreeId: 'wt-1', title: 'Codex' }]
       },
@@ -5571,7 +5580,10 @@ describe('useIpcEvents agent status snapshot integration', () => {
     const storeState: StoreLike = buildStoreState({
       setAgentStatus,
       workspaceSessionReady: true,
-      settings: { terminalFontSize: 13, notifications: { enabled: true, agentTaskComplete: true } },
+      settings: {
+        terminalFontSize: 13,
+        notifications: { enabled: true, agentNeedsInput: true, agentFinished: true }
+      },
       agentStatusByPaneKey: {
         [FUTURE_PANE_KEY]: {
           state: 'working',
