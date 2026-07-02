@@ -5,6 +5,8 @@ import type { Automation, AutomationExecutionTargetType, AutomationRun } from '.
 import type { WorkspaceSource } from './workspace-source'
 import type { GitHubProjectSettings } from './github-project-types'
 import type {
+  AgentAttentionKind,
+  AgentDoneKind,
   AgentStatusState,
   AgentType,
   MigrationUnsupportedPtyEntry
@@ -2975,8 +2977,14 @@ export type NotificationDispatchRequest = {
   agentPrompt?: string
   agentToolName?: string
   agentToolInput?: string
+  /** Full AskUserQuestion JSON, when the pause is a structured question. */
+  agentInteractivePrompt?: string
   agentLastAssistantMessage?: string
   agentInterrupted?: boolean
+  /** Intent discriminators — let the body builder distinguish a real block from
+   *  a routine gate, and a genuine turn end from an errored one. */
+  agentAttentionKind?: AgentAttentionKind
+  agentDoneKind?: AgentDoneKind
 }
 
 export type NotificationDispatchResult = {

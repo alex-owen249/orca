@@ -132,6 +132,139 @@ export function resolveAgentPermissionModeSummary(args: {
   return combinePermissionModes(modes)
 }
 
+// Why: a separate, deliberately loose predicate for the NOTIFICATION gate only.
+// resolveAgentPermissionMode above stays EXACT because applyAgentPermissionMode
+// depends on `currentArgs === yoloArgs` to decide whether it may rewrite a user's
+// flags — loosening it there would silently wipe extra flags. This predicate only
+// answers "will this launch auto-approve routine tool gates?" so a routine-gate
+// notification can be suppressed without paging on every tool.
+
+function tokenizeArgs(raw: string | null | undefined): string[] {
+  const value = raw?.trim()
+  if (!value) {
+    return []
+  }
+  const tokens: string[] = []
+  let current = ''
+  let quote: '"' | "'" | null = null
+  for (const ch of value) {
+    if (quote) {
+      if (ch === quote) {
+        quote = null
+      } else {
+        current += ch
+      }
+      continue
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch
+      continue
+    }
+    if (ch === ' ' || ch === '\t') {
+      if (current) {
+        tokens.push(current)
+        current = ''
+      }
+      continue
+    }
+    current += ch
+  }
+  if (current) {
+    tokens.push(current)
+  }
+  return tokens
+}
+
+/** Value of `--flag value` or `--flag=value` / `-f value` / `-f=value`. */
+function flagValueAt(tokens: string[], index: number, names: string[]): string | undefined {
+  const token = tokens[index]
+  for (const name of names) {
+    if (token === name) {
+      return tokens[index + 1]
+    }
+    if (token.startsWith(`${name}=`)) {
+      return token.slice(name.length + 1)
+    }
+  }
+  return undefined
+}
+
+function codexArgsAutoApprove(raw: string | null | undefined): boolean {
+  const tokens = tokenizeArgs(raw)
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]
+    // Full bypass, or --full-auto (auto-approves in-sandbox tool gates).
+    if (token === '--dangerously-bypass-approvals-and-sandbox' || token === '--full-auto') {
+      return true
+    }
+    const approval = flagValueAt(tokens, index, ['--ask-for-approval', '-a'])
+    if (approval && approval.trim().toLowerCase() === 'never') {
+      return true
+    }
+    const config = flagValueAt(tokens, index, ['--config', '-c'])
+    if (config) {
+      // Why: gate on approval_policy specifically — a wider sandbox alone does
+      // not disable the approval prompt, so only 'never' means no routine gate.
+      const normalized = config.replace(/\s+/g, '').replace(/["']/g, '').toLowerCase()
+      if (normalized === 'approval_policy=never') {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+function argsContainYoloPhrase(args: string, phrase: string): boolean {
+  if (!args || !phrase) {
+    return false
+  }
+  // Why: whitespace-bounded so '--yolo' does not match '--yolo-extended', and a
+  // multi-token phrase like '--permission-mode bypassPermissions' matches as a unit.
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|\\s)${escaped}(\\s|$)`).test(args)
+}
+
+function envContainsAll(
+  env: Record<string, string> | null | undefined,
+  required: Record<string, string> | undefined
+): boolean {
+  const entries = Object.entries(required ?? {})
+  if (entries.length === 0) {
+    return false
+  }
+  return entries.every(([name, value]) => env?.[name] === value)
+}
+
+/**
+ * True when the launch will auto-approve routine tool gates (yolo / bypass /
+ * approval_policy=never). Accepts any agent string; unknown agents return false.
+ * Codex uses a token-aware matcher (order-insensitive, recognizes --full-auto,
+ * --ask-for-approval never, --config approval_policy=never); other agents match
+ * the known yolo phrase anywhere in the arg string, so extra flags don't hide it.
+ */
+export function tuiAgentArgsAutoApprove(args: {
+  agent: string
+  agentArgs?: string | null
+  agentEnv?: Record<string, string> | null
+}): boolean {
+  const { agent } = args
+  if (agent === 'codex' && codexArgsAutoApprove(args.agentArgs)) {
+    return true
+  }
+  if (agent !== 'codex' && agent in YOLO_TUI_AGENT_ARGS) {
+    const yoloArgs = YOLO_TUI_AGENT_ARGS[agent as TuiAgent] ?? ''
+    if (yoloArgs && argsContainYoloPhrase(normalizeArgs(args.agentArgs), yoloArgs)) {
+      return true
+    }
+  }
+  if (agent in YOLO_TUI_AGENT_ENV) {
+    if (envContainsAll(args.agentEnv, YOLO_TUI_AGENT_ENV[agent as TuiAgent])) {
+      return true
+    }
+  }
+  return false
+}
+
 export function applyAgentPermissionMode(args: {
   mode: Exclude<AgentPermissionMode, 'mixed'>
   agentDefaultArgs?: Partial<Record<TuiAgent, string>> | null

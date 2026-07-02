@@ -1152,7 +1152,12 @@ export const createAgentStatusSlice: StateCreator<AppState, [], [], AgentStatusS
           // already clamps it to `undefined` for non-done states, so writing
           // the field through directly preserves truth for done and resets
           // it when a new turn starts (working → Stop reprices it).
-          interrupted: payload.interrupted
+          interrupted: payload.interrupted,
+          // Why: carried so the notification dispatcher can read intent from the
+          // stored entry (the common completion path attaches no event snapshot).
+          // Already state-coerced by parseAgentStatusPayload.
+          attentionKind: payload.attentionKind,
+          doneKind: payload.doneKind
         }
         if (
           isAgentCompletionState(entry.state) &&

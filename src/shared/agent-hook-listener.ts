@@ -27,7 +27,12 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 
-import { parseAgentStatusPayload, type ParsedAgentStatusPayload } from './agent-status-types'
+import {
+  parseAgentStatusPayload,
+  type AgentAttentionKind,
+  type AgentDoneKind,
+  type ParsedAgentStatusPayload
+} from './agent-status-types'
 import { ORCA_HOOK_PROTOCOL_VERSION } from './agent-hook-types'
 import { REMOTE_AGENT_HOOK_ENV, type AgentHookSource } from './agent-hook-relay'
 import {
@@ -2176,6 +2181,14 @@ function normalizeClaudeEvent(
   const interrupted =
     eventName === 'Stop' && hookPayload['is_interrupt'] === true ? true : undefined
 
+  // Why: Claude only emits PermissionRequest on a genuine pause (it is not
+  // emitted at all under --dangerously-skip-permissions), so its 'waiting' is a
+  // real block. StopFailure is an errored end, not a plain completion.
+  const attentionKind: AgentAttentionKind | undefined =
+    eventName === 'PermissionRequest' ? 'blocking' : undefined
+  const doneKind: AgentDoneKind | undefined =
+    eventName === 'Stop' ? 'turn-end' : eventName === 'StopFailure' ? 'errored' : undefined
+
   return parseAgentStatusPayload(
     JSON.stringify({
       state: stateName,
@@ -2187,7 +2200,9 @@ function normalizeClaudeEvent(
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
       lastAssistantMessage: snapshot.lastAssistantMessage,
-      interrupted
+      interrupted,
+      attentionKind,
+      doneKind
     })
   )
 }
@@ -2434,7 +2449,17 @@ function normalizeAntigravityEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: a feedback-tool PreToolUse is a real block. A Stop is only a genuine
+      // end when fully idle; a Stop that omits the fullyIdle field is inconclusive
+      // (a step boundary), so it rides the quiet window instead of firing at once.
+      attentionKind: stateName === 'waiting' ? 'blocking' : undefined,
+      doneKind:
+        stateName === 'done'
+          ? hookPayload.fullyIdle === true || hookPayload.fully_idle === true
+            ? 'turn-end'
+            : 'provisional'
+          : undefined
     })
   )
   // Why: Antigravity can emit Stop with fullyIdle=false between tool steps.
@@ -2645,6 +2670,13 @@ function normalizeCodexEvent(
     { resetOnNewTurn: isNewTurnEvent('codex', eventName) }
   )
 
+  // Why: Codex emits PermissionRequest per tool call even when auto-approved, so
+  // its 'waiting' is a routine gate — the renderer gates it on permission mode
+  // rather than paging on every tool. Stop is a genuine turn end.
+  const attentionKind: AgentAttentionKind | undefined =
+    eventName === 'PermissionRequest' ? 'routine-gate' : undefined
+  const doneKind: AgentDoneKind | undefined = eventName === 'Stop' ? 'turn-end' : undefined
+
   return parseAgentStatusPayload(
     JSON.stringify({
       state: stateName,
@@ -2655,7 +2687,9 @@ function normalizeCodexEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      attentionKind,
+      doneKind
     })
   )
 }
@@ -2826,7 +2860,16 @@ function normalizeCopilotEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: an elicitation/permission dialog or ask_user is a real block; a
+      // non-recoverable ErrorOccurred is an errored end, not a plain "finished".
+      attentionKind: isBlockingNotification || isAskUserPrompt ? 'blocking' : undefined,
+      doneKind:
+        normalizedEventName === 'Stop' || normalizedEventName === 'SessionEnd'
+          ? 'turn-end'
+          : normalizedEventName === 'ErrorOccurred'
+            ? 'errored'
+            : undefined
     })
   )
 }
@@ -2872,7 +2915,15 @@ function normalizePiCompatibleEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: Pi/OMP emit agent_end milestones between phases while still working;
+      // route them through the quiet window. session_shutdown is a real end.
+      doneKind:
+        eventName === 'agent_end'
+          ? 'provisional'
+          : eventName === 'session_shutdown'
+            ? 'turn-end'
+            : undefined
     })
   )
 }
@@ -2944,7 +2995,17 @@ function normalizeDroidEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: a structured PermissionRequest/AskUser/high-risk PreToolUse is a real
+      // block; a generic Notification whose text merely matched a permission word
+      // is only a routine gate, so the renderer gates it on permission mode.
+      attentionKind:
+        stateName === 'waiting'
+          ? eventName === 'Notification'
+            ? 'routine-gate'
+            : 'blocking'
+          : undefined,
+      doneKind: stateName === 'done' ? 'turn-end' : undefined
     })
   )
 }
@@ -3066,7 +3127,12 @@ function normalizeGrokEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: Grok's 'waiting' only ever comes from a heuristic Notification-text
+      // match, so treat it as a routine gate — permission-mode + debounce decide
+      // whether it actually pages.
+      attentionKind: stateName === 'waiting' ? 'routine-gate' : undefined,
+      doneKind: stateName === 'done' ? 'turn-end' : undefined
     })
   )
 }
@@ -3115,7 +3181,17 @@ function normalizeHermesEvent(
       toolName: snapshot.toolName,
       toolInput: snapshot.toolInput,
       interactivePrompt: snapshot.interactivePrompt,
-      lastAssistantMessage: snapshot.lastAssistantMessage
+      lastAssistantMessage: snapshot.lastAssistantMessage,
+      // Why: post_llm_call fires after every LLM round-trip inside a turn and a
+      // reset is not a user-facing end — both are provisional, so they ride the
+      // quiet window and are cancelled by resumed work. Only end/finalize is final.
+      attentionKind: eventName === 'pre_approval_request' ? 'blocking' : undefined,
+      doneKind:
+        eventName === 'on_session_end' || eventName === 'on_session_finalize'
+          ? 'turn-end'
+          : eventName === 'post_llm_call' || eventName === 'on_session_reset'
+            ? 'provisional'
+            : undefined
     })
   )
 }

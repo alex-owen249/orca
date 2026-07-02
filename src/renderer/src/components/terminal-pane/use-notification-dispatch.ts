@@ -157,8 +157,11 @@ export function dispatchTerminalNotification(
         agentPrompt: agentStatus.prompt,
         agentToolName: agentStatus.toolName,
         agentToolInput: agentStatus.toolInput,
+        agentInteractivePrompt: agentStatus.interactivePrompt,
         agentLastAssistantMessage: agentStatus.lastAssistantMessage,
-        agentInterrupted: agentStatus.interrupted
+        agentInterrupted: agentStatus.interrupted,
+        agentAttentionKind: agentStatus.attentionKind,
+        agentDoneKind: agentStatus.doneKind
       }
     : {}
   const notificationId =

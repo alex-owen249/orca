@@ -541,6 +541,9 @@ describe('agent hook completion notifications', () => {
         toolInput: 'git status'
       }
     })
+    // Why: attention now debounces before paging (a routine gate that
+    // auto-satisfies is cancelled first); advance past the window.
+    vi.advanceTimersByTime(500)
 
     expect(dispatchTerminalNotification).toHaveBeenCalledTimes(1)
   })
@@ -566,6 +569,7 @@ describe('agent hook completion notifications', () => {
         toolInput: 'git status'
       }
     })
+    vi.advanceTimersByTime(500)
 
     expect(dispatchTerminalNotification).toHaveBeenCalledTimes(1)
     expect(dispatchTerminalNotification).toHaveBeenCalledWith(
@@ -599,6 +603,7 @@ describe('agent hook completion notifications', () => {
         toolInput: 'git status'
       }
     })
+    vi.advanceTimersByTime(500)
 
     expect(dispatchTerminalNotification).toHaveBeenCalledTimes(1)
   })

@@ -165,7 +165,7 @@ import {
   type SyntheticAgentTitleProfile
 } from '../shared/synthetic-agent-title'
 import type { AgentStatusState } from '../shared/agent-status-types'
-import { resolveTuiAgentPermissionMode } from '../shared/tui-agent-permissions'
+import { tuiAgentArgsAutoApprove } from '../shared/tui-agent-permissions'
 import { KeybindingService } from './keybindings/keybinding-service'
 import { applyElectronProxySettings } from './network/proxy-settings'
 import { preserveAgentAuthBeforeRestart } from './agent-auth-restart-preservation'
@@ -934,11 +934,11 @@ function openMainWindow(): BrowserWindow {
       // Why: some native OSC titles miss terminal idle/permission frames.
       // Inject hook-derived frames so the renderer title tracker updates too.
       const profile = getSyntheticAgentTitleProfile(payload.agentType)
-      const suppressSyntheticCodexAutoApprovalTitle =
-        payload.agentType === 'codex' &&
-        (payload.state === 'waiting' || payload.state === 'blocked')
-          ? shouldSuppressCodexAutoApprovalSyntheticTitleFromHook({
+      const suppressSyntheticAutoApprovalTitle =
+        payload.state === 'waiting' || payload.state === 'blocked'
+          ? shouldSuppressAutoApprovalSyntheticTitleFromHook({
               agentType: payload.agentType,
+              attentionKind: payload.attentionKind,
               state: payload.state,
               launchConfig: runtime?.getAgentStatusLaunchConfigForPaneKey(paneKey, { launchToken })
             })
@@ -946,7 +946,7 @@ function openMainWindow(): BrowserWindow {
       if (
         profile &&
         shouldDriveSyntheticAgentTitleFromHook(payload.agentType, payload.state) &&
-        !suppressSyntheticCodexAutoApprovalTitle
+        !suppressSyntheticAutoApprovalTitle
       ) {
         driveSyntheticTitleFromHook(paneKey, payload.state, profile)
       }
@@ -1507,8 +1507,9 @@ function driveSyntheticTitleFromHook(
   })
 }
 
-function shouldSuppressCodexAutoApprovalSyntheticTitleFromHook(args: {
+function shouldSuppressAutoApprovalSyntheticTitleFromHook(args: {
   agentType: string | null | undefined
+  attentionKind: string | null | undefined
   state: AgentStatusState
   launchConfig:
     | {
@@ -1518,19 +1519,20 @@ function shouldSuppressCodexAutoApprovalSyntheticTitleFromHook(args: {
     | null
     | undefined
 }): boolean {
-  if (args.agentType !== 'codex' || (args.state !== 'waiting' && args.state !== 'blocked')) {
+  // Why: a genuine block always shows its permission label; only a routine gate
+  // that the launch mode auto-approves gets its synthetic "action required"
+  // title suppressed. Agent-agnostic — driven by the resolved launch args.
+  if (args.attentionKind === 'blocking' || (args.state !== 'waiting' && args.state !== 'blocked')) {
     return false
   }
-  if (!args.launchConfig) {
+  if (!args.agentType || !args.launchConfig) {
     return false
   }
-  return (
-    resolveTuiAgentPermissionMode({
-      agent: 'codex',
-      agentArgs: args.launchConfig.agentArgs,
-      agentEnv: args.launchConfig.agentEnv
-    }) === 'yolo'
-  )
+  return tuiAgentArgsAutoApprove({
+    agent: args.agentType,
+    agentArgs: args.launchConfig.agentArgs,
+    agentEnv: args.launchConfig.agentEnv
+  })
 }
 
 app.whenReady().then(async () => {

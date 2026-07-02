@@ -122,6 +122,10 @@ export type AgentStatusEntry = {
    *  cancelled it. Undefined while the agent is working or when no interrupt
    *  signal was available. */
   interrupted?: boolean
+  /** Notification intent — see AgentAttentionKind. Only set while paused. */
+  attentionKind?: AgentAttentionKind
+  /** Notification intent — see AgentDoneKind. Only set on a completed turn. */
+  doneKind?: AgentDoneKind
   /** Orchestration dispatch context for agent panes spawned by another agent.
    *  Why: parent/child agent hierarchy is pane-level state, not worktree
    *  lineage; workers often run in the same worktree as their coordinator. */
@@ -143,6 +147,26 @@ export type MigrationUnsupportedPtyEntry = {
   updatedAt: number
 }
 
+// ─── Notification intent discriminators ─────────────────────────────────────
+// Why: the four-value `state` says WHAT the agent is doing but not WHY, which
+// forces the notification layer to guess (a routine auto-approved tool gate vs.
+// a real block; a mid-turn milestone vs. a true turn end). These kinds carry the
+// intent explicitly, set from STRUCTURED hook evidence (event name, tool name,
+// notification type) — never free-text — so the renderer applies one policy
+// instead of per-agent patches.
+
+/** Why the agent is paused. 'blocking' = a real prompt it cannot proceed past
+ *  without a human; 'routine-gate' = a per-tool permission gate that may be
+ *  auto-satisfied (the renderer applies the permission-mode gate before
+ *  notifying). Only meaningful while state is 'waiting'|'blocked'. */
+export type AgentAttentionKind = 'blocking' | 'routine-gate'
+/** How a 'done' was reached. 'turn-end' = genuine end-of-turn (Stop/SessionIdle),
+ *  notifies immediately; 'provisional' = a mid-turn milestone/LLM boundary that
+ *  must ride the quiet window so resumed work can cancel it; 'errored' = a
+ *  failure end that must not read as a plain "finished". Only meaningful while
+ *  state is 'done'. */
+export type AgentDoneKind = 'turn-end' | 'provisional' | 'errored'
+
 // ─── Agent status payload shape (what hook receivers send via IPC) ──────────
 // Hook integrations only need to provide normalized state fields. The
 // remaining AgentStatusEntry fields (updatedAt, paneKey, etc.) are populated
@@ -159,6 +183,10 @@ export type AgentStatusPayload = {
   interactivePrompt?: string
   lastAssistantMessage?: string
   interrupted?: boolean
+  /** Intent of a 'waiting'|'blocked' state — see AgentAttentionKind. */
+  attentionKind?: AgentAttentionKind
+  /** Intent of a 'done' state — see AgentDoneKind. */
+  doneKind?: AgentDoneKind
 }
 
 /**
@@ -452,7 +480,20 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
     ),
     // Why: only meaningful on `done`. Coerce to undefined on other states so
     // the field doesn't leak stale truth through state transitions.
-    interrupted: obj.interrupted === true && state === 'done' ? true : undefined
+    interrupted: obj.interrupted === true && state === 'done' ? true : undefined,
+    // Why: state-coerce the intent kinds the same way as `interrupted` so a
+    // stale kind cannot leak across a transition. attentionKind is meaningful
+    // only while paused; doneKind only on a completed turn.
+    attentionKind:
+      (state === 'waiting' || state === 'blocked') &&
+      (obj.attentionKind === 'blocking' || obj.attentionKind === 'routine-gate')
+        ? obj.attentionKind
+        : undefined,
+    doneKind:
+      state === 'done' &&
+      (obj.doneKind === 'turn-end' || obj.doneKind === 'provisional' || obj.doneKind === 'errored')
+        ? obj.doneKind
+        : undefined
   }
 }
 

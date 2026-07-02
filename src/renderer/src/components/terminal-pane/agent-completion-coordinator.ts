@@ -48,6 +48,11 @@ const PENDING_TITLE_TTL_MS = Math.max(2_000, INSPECTION_TIMEOUT_MS + 500)
 const PENDING_TITLE_MAX_TTL_MS = Math.max(30_000, PENDING_TITLE_TTL_MS)
 const COMPLETION_REPLAY_GUARD_MS = 1_000
 const HOOK_DONE_QUIET_MS = 1_500
+// Why: an attention state ('waiting'/'blocked') waits this long before paging so
+// a routine per-tool gate that is immediately auto-satisfied (a following
+// 'working' event cancels it) never surfaces. Kept short so a genuine block
+// still feels immediate.
+const ATTENTION_DEBOUNCE_MS = 500
 
 function isCompletionHookState(state: ParsedAgentStatusPayload['state']): boolean {
   // Why: only a genuine 'done' ends a turn. 'waiting'/'blocked' are handled by
@@ -86,6 +91,12 @@ export function createAgentCompletionCoordinator(
   let pendingHookDoneTimer: ReturnType<typeof setTimeout> | null = null
   let pendingHookDoneTitle: string | null = null
   let pendingHookDonePayload: AgentCompletionStatusSnapshot | null = null
+  let pendingAttentionTimer: ReturnType<typeof setTimeout> | null = null
+  let pendingAttentionPayload: AgentCompletionStatusSnapshot | null = null
+  // Why: once any hook status arrives, the hook stream is authoritative for this
+  // pane, so an OSC-title completion is a race (title flips mid-tool) and must be
+  // ignored. Process-exit keeps its own guards. Stays true for the pane's life.
+  let hookStreamObserved = false
   let pendingProcessExitAgent: RecognizedAgentProcess | null = null
   let pendingTitleSequence = 0
   let pendingTitle: {
@@ -130,6 +141,14 @@ export function createAgentCompletionCoordinator(
     pendingHookDonePayload = null
   }
 
+  function clearPendingAttention(): void {
+    if (pendingAttentionTimer !== null) {
+      clearTimeout(pendingAttentionTimer)
+      pendingAttentionTimer = null
+    }
+    pendingAttentionPayload = null
+  }
+
   function establishAgentEvidence(): void {
     agentIdentityEstablished = true
     hasAgentRunEvidence = true
@@ -170,8 +189,14 @@ export function createAgentCompletionCoordinator(
   }
 
   function doneShouldUseQuietWindow(payload: AgentCompletionStatusSnapshot): boolean {
-    // Why: Pi/OMP emit milestone 'done' while still working, so route their done
-    // through the quiet window (like a resumed turn) so later work can cancel it.
+    // Why: 'provisional' is a mid-turn milestone (Pi/OMP agent_end, Hermes
+    // post_llm_call, an inconclusive Antigravity Stop) that must ALWAYS ride the
+    // quiet window so resumed work can cancel it. 'turn-end'/'errored' and
+    // not-yet-classified events keep the existing heuristic timing (a done after
+    // observed work still gets the short cancellable window).
+    if (payload.doneKind === 'provisional') {
+      return true
+    }
     return workingStatusObserved || isPiCompatibleAgentType(hookCompletionAgentIdentity(payload))
   }
 
@@ -259,6 +284,12 @@ export function createAgentCompletionCoordinator(
     if (source !== 'hook' && pendingHookDoneTimer !== null) {
       return
     }
+    if (source === 'title' && hookStreamObserved) {
+      // Why: for a hook-driven pane the Stop hook is the authoritative turn-end;
+      // an OSC title flip during tool use is a race, not a completion. Process-exit
+      // keeps its own guards because a real process exit is meaningful even here.
+      return
+    }
     if (requiresFreshWorking || lastCompletedTurn === currentTurn) {
       return
     }
@@ -292,7 +323,7 @@ export function createAgentCompletionCoordinator(
     }
   }
 
-  function dispatchAttention(payload: AgentCompletionStatusSnapshot): void {
+  function fireAttention(payload: AgentCompletionStatusSnapshot): void {
     if (!options.dispatchAttention || !options.isLive() || !hasAgentRunEvidence) {
       return
     }
@@ -305,6 +336,24 @@ export function createAgentCompletionCoordinator(
       source: 'hook',
       agentStatus: payload
     })
+  }
+
+  function scheduleAttention(payload: AgentCompletionStatusSnapshot): void {
+    // Why: debounce the "needs input" page so a routine gate that is immediately
+    // auto-satisfied (a following 'working' event calls clearPendingAttention)
+    // never surfaces; a genuine block still fires after the short window.
+    pendingAttentionPayload = payload
+    if (pendingAttentionTimer !== null) {
+      return
+    }
+    pendingAttentionTimer = setTimeout(() => {
+      pendingAttentionTimer = null
+      const payloadToFire = pendingAttentionPayload
+      pendingAttentionPayload = null
+      if (payloadToFire) {
+        fireAttention(payloadToFire)
+      }
+    }, ATTENTION_DEBOUNCE_MS)
   }
 
   function scheduleHookDoneCompletion(title: string, payload: AgentCompletionStatusSnapshot): void {
@@ -701,11 +750,15 @@ export function createAgentCompletionCoordinator(
   }
 
   function observeHookStatus(payload: AgentCompletionStatusSnapshot): void {
+    // Why: any hook status (even a suppressed one) proves the hook stream is the
+    // authority for this pane, so title-source completions can be ignored.
+    hookStreamObserved = true
     if (options.shouldSuppressHookCompletion?.(payload)) {
       // Why: a suppressed permission pause must still cancel a provisional 'done'
       // so the quiet-window timer never fires a false completion notification.
       if (isAttentionHookState(payload.state)) {
         clearPendingHookDone()
+        clearPendingAttention()
       }
       return
     }
@@ -714,6 +767,9 @@ export function createAgentCompletionCoordinator(
     }
     if (payload.state === 'working') {
       clearPendingHookDone()
+      // Why: a routine gate whose approval resolves shows up as this 'working'
+      // event; cancel the debounced attention so it never pages the user.
+      clearPendingAttention()
       workingStatusObserved = true
       requiresFreshWorking = false
       lastCompletionIdentity = null
@@ -726,7 +782,7 @@ export function createAgentCompletionCoordinator(
       // Why: a permission/elicitation pause arriving before the quiet window
       // must cancel a provisional 'done' so it never becomes a false completion.
       clearPendingHookDone()
-      dispatchAttention(payload)
+      scheduleAttention(payload)
       return
     }
     if (isCompletionHookState(payload.state)) {
@@ -801,6 +857,7 @@ export function createAgentCompletionCoordinator(
 
   function resetCompletionState(options: { requireFreshWorking?: boolean } = {}): void {
     clearPendingHookDone()
+    clearPendingAttention()
     dropPendingTitle()
     agentIdentityEstablished = false
     hasAgentRunEvidence = false
@@ -821,6 +878,7 @@ export function createAgentCompletionCoordinator(
     disposed = true
     clearPollTimer()
     clearPendingHookDone()
+    clearPendingAttention()
     dropPendingTitle()
     // Why: the dedup identity is module-scoped so it survives a live-stream remount
     // (dispose-then-recreate with the same paneKey while isLive() stays true). Only

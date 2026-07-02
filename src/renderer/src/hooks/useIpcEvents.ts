@@ -2825,7 +2825,12 @@ export function useIpcEvents(): void {
         // here silently dropped the native question card on web/mobile clients.
         interactivePrompt: data.interactivePrompt,
         lastAssistantMessage: data.lastAssistantMessage,
-        interrupted: data.interrupted
+        interrupted: data.interrupted,
+        // Why: this re-normalization is an explicit allowlist, not a spread, so
+        // the intent discriminators must be forwarded here or the IPC-fed path
+        // (local Claude/Codex, the dominant case) silently loses them.
+        attentionKind: data.attentionKind,
+        doneKind: data.doneKind
       })
       if (!payload) {
         return 'dropped'

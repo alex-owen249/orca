@@ -62,7 +62,9 @@ function buildAgentTaskCompleteNotificationOptions(
       ? 'needs input'
       : args.agentState === 'done' && args.agentInterrupted
         ? 'stopped'
-        : 'finished'
+        : args.agentState === 'done' && args.agentDoneKind === 'errored'
+          ? 'ended with an error'
+          : 'finished'
 
   return {
     title: `${worktreeContext} - ${agentLabel} ${statusText}`,
@@ -86,18 +88,26 @@ function formatNotificationWorktreeContext(args: NotificationDispatchRequest): s
 }
 
 function hasAgentNotificationSnapshot(args: NotificationDispatchRequest): boolean {
+  // Why: a lone toolName/toolInput must NOT trigger the rich body — it is
+  // pane-reuse residue and would make a notification read like a tool report.
+  // Real agent events always carry a state/type/message.
   return Boolean(
     args.agentType ||
     args.agentState ||
     args.agentPrompt ||
-    args.agentToolName ||
-    args.agentToolInput ||
     args.agentLastAssistantMessage ||
     args.agentInterrupted
   )
 }
 
 function buildAgentTaskCompleteRichBody(args: NotificationDispatchRequest): string | null {
+  // Why: a "needs input" pause and a "finished" turn want different bodies. A
+  // finished turn shows what the agent SAID (never the tool it used); a pause
+  // shows what it is asking for, labeled as a request. Neither says "Using <tool>".
+  if (args.agentState === 'waiting' || args.agentState === 'blocked') {
+    return buildAgentNeedsInputBody(args)
+  }
+
   const assistantMessage = normalizeNotificationText(
     args.agentLastAssistantMessage,
     NOTIFICATION_BODY_PREVIEW_MAX_LENGTH
@@ -106,22 +116,32 @@ function buildAgentTaskCompleteRichBody(args: NotificationDispatchRequest): stri
     return assistantMessage
   }
 
-  const toolName = normalizeNotificationText(args.agentToolName, 60)
-  const toolInput = normalizeNotificationText(
-    args.agentToolInput,
+  // No assistant text: fall back to a neutral status line (the caller appends
+  // "<Agent> finished." etc.) rather than surfacing the last tool.
+  return null
+}
+
+function buildAgentNeedsInputBody(args: NotificationDispatchRequest): string {
+  // The agent's own message is its request text (e.g. "Please approve…") — the
+  // clearest thing to show. This is what it SAID, not the tool mechanics.
+  const assistantMessage = normalizeNotificationText(
+    args.agentLastAssistantMessage,
     NOTIFICATION_BODY_PREVIEW_MAX_LENGTH
   )
-  if (toolName && toolInput) {
-    return `Using ${toolName}: ${toolInput}`
+  if (assistantMessage) {
+    return assistantMessage
   }
+  // A structured AskUserQuestion is the next clearest signal it wants an answer.
+  if (
+    normalizeNotificationText(args.agentInteractivePrompt, NOTIFICATION_BODY_PREVIEW_MAX_LENGTH)
+  ) {
+    return 'Waiting for your answer'
+  }
+  const toolName = normalizeNotificationText(args.agentToolName, 60)
   if (toolName) {
-    return `Using ${toolName}`
+    return `Wants to run ${toolName}`
   }
-  if (toolInput) {
-    return `Tool input: ${toolInput}`
-  }
-
-  return null
+  return 'Waiting for approval'
 }
 
 function buildAgentTaskCompleteFallbackNotificationOptions(args: NotificationDispatchRequest): {

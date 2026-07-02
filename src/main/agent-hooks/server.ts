@@ -258,7 +258,11 @@ function equivalentParsedAgentStatusPayload(
     a.toolInput === b.toolInput &&
     a.interactivePrompt === b.interactivePrompt &&
     a.lastAssistantMessage === b.lastAssistantMessage &&
-    a.interrupted === b.interrupted
+    a.interrupted === b.interrupted &&
+    // Why: a kind-only change (e.g. blocking vs routine-gate) must not be
+    // deduped away, or the renderer's notification policy sees stale intent.
+    a.attentionKind === b.attentionKind &&
+    a.doneKind === b.doneKind
   )
 }
 

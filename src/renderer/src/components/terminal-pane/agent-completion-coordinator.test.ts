@@ -1327,7 +1327,10 @@ describe('agent completion coordinator', () => {
     vi.advanceTimersByTime(HOOK_DONE_QUIET_MS)
 
     expect(dispatchCompletion).not.toHaveBeenCalled()
-    expect(dispatchAttention).toHaveBeenCalledTimes(2)
+    // Why: the intervening 'working' means the first pause self-resolved, so the
+    // debounced attention for it is cancelled — only the current unresolved pause
+    // (git status) pages the user.
+    expect(dispatchAttention).toHaveBeenCalledTimes(1)
     expect(dispatchAttention).toHaveBeenLastCalledWith(
       'cursor',
       expect.objectContaining({

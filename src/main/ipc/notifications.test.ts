@@ -686,7 +686,7 @@ describe('registerNotificationHandlers', () => {
     expect(options.body.length).toBeLessThanOrEqual(180)
   })
 
-  it('uses tool context before falling back when no prompt or assistant preview exists', () => {
+  it('never surfaces tool context in a finished body (must not read like a tool)', () => {
     registerNotificationHandlers({
       getSettings: () => ({
         notifications: {
@@ -707,17 +707,19 @@ describe('registerNotificationHandlers', () => {
           worktreeId: 'repo::wt1',
           worktreeLabel: 'feat/notis',
           agentType: 'unknown',
-          agentState: 'working',
+          agentState: 'done',
           agentToolName: 'Bash',
           agentToolInput: 'pnpm test'
         }
       )
     ).toEqual({ delivered: true })
 
+    // Why: a finished turn with no assistant message falls back to a neutral
+    // status line — the last tool must never become the notification body.
     expect(notificationCtorMock).toHaveBeenCalledWith(
       expectedNativeNotificationOptions({
         title: 'feat/notis - Agent finished',
-        body: 'Using Bash: pnpm test'
+        body: 'Agent finished.'
       })
     )
   })
